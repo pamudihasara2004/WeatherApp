@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="search">
+        <input type="text" placeholder="Enter city name">
+
+        <button>
+            <img src="search.png" style="width:18px;">
+        </button>
+    </div>
+
+    <div class="weather">
+        <img src="rain.jpg" class="weather-icon">
+
+        <h1 class="temp">--°C</h1>
+        <h2 class="city">City</h2>
+
+        
+        <div class="details">
+
+            <div class="col">
+                <img src="humidity.png" style="width:25px;">
+                <div>
+                    <p class="humidity">Humidity: --%</p>
+                </div>
+            </div>
+
+            <div class="col">
+                <img src="wind.jpg" style="width:25px;">
+                <div>
+                    <p class="wind">Wind: -- km/h</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+const apiKey = "1ad5a55c2b98c521b925a0afaa53a6ee";
+
+const input = document.querySelector(".search input");
+const btn = document.querySelector(".search button");
+const icon = document.querySelector(".weather-icon");
+
+async function getWeather(city) {
+
+    if (!city) return;
+
+    const res = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?units=metric&q=${city}&appid=${apiKey}`
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        alert("City not found");
+        return;
+    }
+
+    document.querySelector(".city").innerText = data.name;
+    document.querySelector(".temp").innerText = Math.round(data.main.temp) + "°C";
+    document.querySelector(".humidity").innerText = "Humidity: " + data.main.humidity + "%";
+    document.querySelector(".wind").innerText = "Wind: " + data.wind.speed + " km/h";
+
+    
+    if (data.weather[0].main == "Clouds") {
+        icon.src = "clouds.webp";
+    } else if (data.weather[0].main == "Clear") {
+        icon.src = "clear.jpg";
+    } else if (data.weather[0].main == "Rain") {
+        icon.src = "rain.jpg";
+    } else if (data.weather[0].main == "Drizzle") {
+        icon.src = "drizzie.jpg";
+    } else if (data.weather[0].main == "Mist") {
+        icon.src = "mist.png";
+    }
+}
+
+
+btn.addEventListener("click", () => {
+    getWeather(input.value);
+});
+
+
+getWeather("Colombo");
+</script>
+
+</body>
+</html>
